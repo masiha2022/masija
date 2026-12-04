@@ -67,6 +67,23 @@ jobs:
             bunx cap add android
           fi
 
+      - name: Configure required Android permissions
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            PERMS=(
+              "android.permission.INTERNET"
+              "android.permission.ACCESS_NETWORK_STATE"
+              "android.permission.SEND_SMS"
+              "android.permission.READ_CONTACTS"
+            )
+            for perm in "${PERMS[@]}"; do
+              if ! grep -q "$perm" "$MANIFEST"; then
+                sed -i "s|<manifest[^>]*>|&\n    <uses-permission android:name=\"$perm\" />|" "$MANIFEST"
+              fi
+            done
+          fi
+
       - name: Enforce minSdkVersion 26 for Android 8 compatibility
         run: |
           if [ -f "android/variables.gradle" ]; then
