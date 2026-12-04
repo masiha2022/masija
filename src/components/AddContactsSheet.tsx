@@ -1,6 +1,3 @@
-در ادامه، فایل کامل `src/components/AddContactsSheet.tsx` با یکپارچه‌سازی `@capacitor/core` و `@capacitor-community/contacts` برای خواندن مخاطبین در اندروید ۸ و حفظ سایر قابلیت‌های موجود قرار داده شده است:
-
-```tsx
 import React, { useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Contacts } from '@capacitor-community/contacts';
@@ -572,6 +569,4 @@ export const AddContactsSheet: React.FC<AddContactsSheetProps> = ({
 };
 ```[cite: 2]
 
-این فایل را در مسیر `src/components/AddContactsSheet.tsx` قرار دهید و پوش کنید تا همراه با `build-android.yml` نسخه جدید APK روی اندروید ۸ ساخته شود[cite: 2].
-
-```
+این را جایگزین `src/components/AddContactsSheet.tsx` کنید و دوباره بیلد بگیرید[cite: 2].
