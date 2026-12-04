@@ -56,15 +56,20 @@ jobs:
       - name: Initialize Capacitor if android folder does not exist
         run: |
           if [ ! -d "android" ]; then
-            bun add @capacitor/core @capacitor/cli @capacitor/android
+            bun add @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
             bunx cap init "Masija" "com.masija.app" --web-dir=dist
             bunx cap add android
           fi
 
       - name: Enforce minSdkVersion 26 for Android 8 compatibility
         run: |
-          sed -i 's/minSdkVersion.*/minSdkVersion 26/g' android/variables.gradle || true
-          sed -i 's/minSdkVersion = .*/minSdkVersion = 26/g' android/app/build.gradle || true
+          if [ -f "android/variables.gradle" ]; then
+            sed -i -E 's/(minSdkVersion\s*=\s*)[0-9]+/\126/g' android/variables.gradle
+          fi
+          if [ -f "android/app/build.gradle" ]; then
+            sed -i -E 's/(minSdkVersion\s+)[0-9]+/\126/g' android/app/build.gradle
+            sed -i -E 's/(minSdkVersion\s*=\s*)[0-9]+/\126/g' android/app/build.gradle
+          fi
 
       - name: Sync web assets to Android
         run: bunx cap sync android
