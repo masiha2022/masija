@@ -568,5 +568,3 @@ export const AddContactsSheet: React.FC<AddContactsSheetProps> = ({
   );
 };
 ```[cite: 2]
-
-این را جایگزین `src/components/AddContactsSheet.tsx` کنید و دوباره بیلد بگیرید[cite: 2].
