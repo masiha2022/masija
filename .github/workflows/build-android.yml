@@ -66,7 +66,7 @@ jobs:
           EOF
             bunx cap add android
           else
-            bun add @capacitor-community/contacts@6
+            bun add @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/contacts@6
           fi
 
       - name: Configure required Android permissions
