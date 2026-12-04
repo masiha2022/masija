@@ -53,10 +53,10 @@ jobs:
             "$CMDLINE_TOOLS/sdkmanager" "platform-tools" "platforms;android-34" >/dev/null || true
           fi
 
-      - name: Initialize Capacitor if android folder does not exist
+      - name: Initialize Capacitor and Contacts plugin if android folder does not exist
         run: |
           if [ ! -d "android" ]; then
-            bun add @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+            bun add @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/contacts@6
             cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.masija.app",
@@ -65,6 +65,8 @@ jobs:
           }
           EOF
             bunx cap add android
+          else
+            bun add @capacitor-community/contacts@6
           fi
 
       - name: Configure required Android permissions
@@ -94,7 +96,7 @@ jobs:
             sed -i -E 's/(minSdkVersion\s*=\s*)[0-9]+/\126/g' android/app/build.gradle
           fi
 
-      - name: Sync web assets to Android
+      - name: Sync web assets and Capacitor plugins to Android
         run: bunx cap sync android
 
       - name: Build Debug APK
