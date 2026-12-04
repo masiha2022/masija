@@ -1,4 +1,9 @@
+در ادامه، فایل کامل `src/components/AddContactsSheet.tsx` با یکپارچه‌سازی `@capacitor/core` و `@capacitor-community/contacts` برای خواندن مخاطبین در اندروید ۸ و حفظ سایر قابلیت‌های موجود قرار داده شده است:
+
+```tsx
 import React, { useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Contacts } from '@capacitor-community/contacts';
 import {
   ClipboardPaste,
   FileSpreadsheet,
@@ -187,6 +192,55 @@ export const AddContactsSheet: React.FC<AddContactsSheetProps> = ({
   };
 
   const handleNativeContactPicker = async () => {
+    setPickerFeedback('');
+    const candidates: ParsedContactCandidate[] = [];
+    const seen = new Set<string>();
+
+    const addNumber = (rawPhone: string | undefined, name: string) => {
+      if (!rawPhone) return;
+      const c = buildCandidate(rawPhone, name);
+      if (c.normalizedPhone && !seen.has(c.normalizedPhone)) {
+        seen.add(c.normalizedPhone);
+        candidates.push(c);
+      }
+    };
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        let perm = await Contacts.checkPermissions();
+        if (perm.contacts !== 'granted') {
+          perm = await Contacts.requestPermissions();
+        }
+        if (perm.contacts !== 'granted') {
+          setPickerFeedback('دسترسی داده نشد.');
+          return;
+        }
+
+        const res = await Contacts.getContacts({
+          projection: {
+            name: true,
+            phones: true,
+          },
+        });
+
+        for (const person of res.contacts || []) {
+          const personName = person.name?.display || '';
+          for (const phoneObj of person.phones || []) {
+            addNumber(phoneObj.number, personName);
+          }
+        }
+
+        setFileCandidates(candidates);
+        if (candidates.length === 0) {
+          setPickerFeedback('شماره‌ای در دفترچه تلفن یافت نشد.');
+        }
+        return;
+      } catch {
+        setPickerFeedback('خطا در خواندن دفترچه تلفن گوشی.');
+        return;
+      }
+    }
+
     const nav = navigator as NavigatorWithContacts;
     if (!nav.contacts?.select) {
       setPickerFeedback('در این مرورگر فعال نیست؛ فایل VCF را بارگذاری کنید.');
@@ -194,16 +248,10 @@ export const AddContactsSheet: React.FC<AddContactsSheetProps> = ({
     }
     try {
       const picked = await nav.contacts.select(['name', 'tel'], { multiple: true });
-      const candidates: ParsedContactCandidate[] = [];
-      const seen = new Set<string>();
       for (const person of picked) {
         const personName = person.name?.[0] || '';
         for (const tel of person.tel || []) {
-          const c = buildCandidate(tel, personName);
-          if (c.normalizedPhone && !seen.has(c.normalizedPhone)) {
-            seen.add(c.normalizedPhone);
-            candidates.push(c);
-          }
+          addNumber(tel, personName);
         }
       }
       setFileCandidates(candidates);
@@ -522,3 +570,8 @@ export const AddContactsSheet: React.FC<AddContactsSheetProps> = ({
     </BottomSheet>
   );
 };
+```[cite: 2]
+
+این فایل را در مسیر `src/components/AddContactsSheet.tsx` قرار دهید و پوش کنید تا همراه با `build-android.yml` نسخه جدید APK روی اندروید ۸ ساخته شود[cite: 2].
+
+```
