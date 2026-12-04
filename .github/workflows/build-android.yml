@@ -28,8 +28,30 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK environment
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          CMDLINE_TOOLS=""
+          if [ -d "$SDK_ROOT/cmdline-tools/latest/bin" ]; then
+            CMDLINE_TOOLS="$SDK_ROOT/cmdline-tools/latest/bin"
+          elif [ -d "$SDK_ROOT/cmdline-tools/bin" ]; then
+            CMDLINE_TOOLS="$SDK_ROOT/cmdline-tools/bin"
+          else
+            FIRST_BIN=$(find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -path "*/bin/sdkmanager" 2>/dev/null | head -n 1)
+            if [ -n "$FIRST_BIN" ]; then
+              CMDLINE_TOOLS="$(dirname "$FIRST_BIN")"
+            fi
+          fi
+
+          if [ -n "$CMDLINE_TOOLS" ]; then
+            echo "$CMDLINE_TOOLS" >> "$GITHUB_PATH"
+            yes | "$CMDLINE_TOOLS/sdkmanager" --licenses >/dev/null || true
+            "$CMDLINE_TOOLS/sdkmanager" "platform-tools" "platforms;android-34" >/dev/null || true
+          fi
 
       - name: Initialize Capacitor if android folder does not exist
         run: |
