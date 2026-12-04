@@ -1,0 +1,8 @@
+{
+  "name": "Remix پیک پیام | ارسال پیامک گروهی موبایل",
+  "description": "برنامه جامع ارسال پیامک گروهی سازگار با موبایل با مدیریت پیشرفته لیست مخاطبان، ورود هوشمند شماره، شخصی‌سازی پیام و صف ارسال",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
